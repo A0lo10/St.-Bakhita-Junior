@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>St. Bakhita Junior School</title><link rel="icon" href="logo.png">
+<style>
+:root{--red:#D81E12;--black:#111;--green:#1E8E1E;--line:#e3e3e3}*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#f6f7f6;color:var(--black)}
+h1,h2,h3{margin:0 0 10px;font-family:Georgia,serif}aside{position:fixed;inset:0 auto 0 0;width:230px;background:var(--black);color:#fff;overflow:auto;padding:12px;z-index:5}
+aside img{width:84px;display:block;margin:0 auto;border-radius:50%}aside h3{text-align:center;font-size:15px}
+aside button{display:block;width:100%;text-align:left;background:none;border:0;color:#eee;padding:11px 12px;border-radius:8px;font:600 14px system-ui;cursor:pointer}aside button.on{background:var(--red)}
+main{margin-left:230px;padding:18px}header{border-bottom:4px solid var(--red);box-shadow:0 4px 0 var(--green);margin-bottom:20px;display:flex;gap:10px;align-items:center}header h1{margin:8px 0;flex:1}#menu{display:none}
+.c{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;overflow-x:auto}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.k{background:#fff;border-radius:12px;padding:14px;border-left:6px solid var(--green)}.k b{display:block;font-size:22px}
+input,select{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;font:inherit}label{font-size:12px;font-weight:600}
+button.b{background:var(--red);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:8px}button.gr{background:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}th{background:var(--black);color:#fff;text-align:left}th,td{padding:7px 9px;border-bottom:1px solid var(--line)}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,var(--black) 45%,var(--red) 45% 72%,var(--green) 72%);padding:16px}#login .c{width:340px;text-align:center}#login img{width:150px}#login input{margin-bottom:8px}
+#msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 20px;border-radius:30px;z-index:9}#msg.bad{background:var(--red)}[hidden]{display:none!important}
+@media(max-width:760px){aside{transform:translateX(-100%);transition:.25s}aside.open{transform:none}main{margin:0;padding:12px}#menu{display:block;margin:0}}
+@media print{aside,header,button,.np{display:none!important}main{margin:0}}
+#login{position:relative;overflow:hidden}#login .c{position:relative;z-index:2;border-radius:24px;box-shadow:0 24px 60px #0007;animation:pop .7s cubic-bezier(.2,.9,.3,1.2) both}#login img{animation:bob 4s ease-in-out infinite}
+.bub{position:absolute;bottom:-60px;border-radius:50%;background:#fff3;border:1px solid #fff6;animation:up 9s linear infinite}
+@keyframes up{from{opacity:0}20%{opacity:1}to{transform:translateY(-115vh) translateX(40px);opacity:0}}@keyframes bob{50%{transform:translateY(-12px)}}@keyframes pop{from{opacity:0;transform:translateY(22px) scale(.96)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes bar{from{left:-40%}to{left:100%}}
+#view>*{animation:pop .35s ease both}.k{box-shadow:0 6px 18px #0000000f}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}.tabs button{flex:none;border:1px solid var(--line);background:#fff;border-radius:30px;padding:9px 18px;font-weight:700;cursor:pointer}.tabs button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.st{padding:2px 10px;border-radius:20px;font-weight:700;font-size:11px}.Paid{background:#d9f2d9;color:#146314}.Partial{background:#fff0bf;color:#765800}.Due{background:#fbdad7;color:#a1140a}
+#modal{position:fixed;inset:0;z-index:10;background:#0008;display:flex;align-items:center;justify-content:center;padding:14px}#modal>div{background:#fff;border-radius:18px;padding:18px;width:520px;max-height:92vh;overflow:auto;animation:pop .35s both}#modal .c{border:0;padding:0}
+button.load:after{content:'';display:inline-block;width:13px;height:13px;margin-left:8px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+button.act{border:0;border-radius:7px;color:#fff;font-weight:700;padding:5px 11px;cursor:pointer;background:#1565C0}button.act.rv{background:var(--green)}
+.hi{background:linear-gradient(120deg,#111 30%,#D81E12 75%,#1E8E1E);color:#fff;border-radius:16px;padding:20px;margin-bottom:14px}.hi h2{margin:0}
+.pb{height:12px;background:#eee;border-radius:9px;overflow:hidden;margin:8px 0}.pb i{display:block;height:100%;background:var(--green);animation:grow 1s ease both}@keyframes grow{from{width:0}}
+.bars{display:flex;gap:8px;align-items:flex-end;height:150px}.bars div{flex:1;text-align:center;font-size:11px}.bars i{display:block;background:var(--red);border-radius:6px 6px 0 0;min-height:4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.rc{max-width:420px;margin:auto;background:#fff;border:4px double var(--green);padding:22px;position:relative;overflow:hidden;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rc .wm{position:absolute;top:45%;left:-40%;width:180%;transform:rotate(-32deg);font:800 30px system-ui;color:#1E8E1E1a;white-space:nowrap;pointer-events:none}.rc img{width:105px}.rc h2{color:var(--green);font:800 20px system-ui;text-transform:uppercase;margin:6px 0}
+.rc .r{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid #999;text-align:left}.rc .box{border:3px solid var(--green);color:var(--green);font:900 24px system-ui;padding:14px;margin:18px 0}
+@page{margin:0}@media print{body{background:#fff}main{padding:10mm}header,.np{display:none!important}}
+.k:nth-child(2){border-left-color:var(--red)}.k:nth-child(3){border-left-color:#1565C0}.k:nth-child(4){border-left-color:#111}
+</style></head><body>
+<div id="login"><i class="bub" style="left:8%;width:44px;height:44px"></i><i class="bub" style="left:24%;width:22px;height:22px;animation-delay:4s"></i><i class="bub" style="left:72%;width:60px;height:60px;animation-delay:2s"></i><i class="bub" style="left:90%;width:30px;height:30px;animation-delay:6s"></i><div class="c"><img src="logo.png" alt="School crest"><h2>St. Bakhita Junior School</h2><input id="un" placeholder="Username"><input id="pw" type="password" placeholder="Password"><button class="b" id="go">Log in</button></div></div>
+<div id="app" hidden><aside id="side"></aside><main><header><button class="b" id="menu">☰</button><h1 id="title"></h1></header><div id="view"></div></main></div><div id="msg" hidden></div><div id="modal" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const API='https://script.google.com/macros/s/AKfycbzpv2K2MzWDKHaFiKMqpxNHdapb4bsvomMJxzvSoWHQCkFdXMw8E3BxwsSaSCQFvE2PJw/exec';
+const CLASSES=['Playgroup','PP1','PP2'].concat([1,2,3,4,5,6,7,8,9].map(n=>'Grade '+n)),ZONES={'':'None',isebania:'Within Isebania',outside:'Out of town and beyond',tarime:'Tanzania (Tarime)'},CLUBS=['Football','Skating','Taekwondo','Chess','Scouting','Swimming'],CATS=['School fees','Exam','Activity fee','Transport','Boarding','Shaving','Lunch'].concat(CLUBS),CHANNELS=['Cash','M-Pesa','Bank'];
+let token,user,D,page='Dashboard',rep='Collections by term';
+const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ksh=n=>'KSh '+Number(n||0).toLocaleString();
+function say(t,bad){const m=$('msg');m.textContent=(bad?'✕ ':'✓ ')+t;m.className=bad?'bad':'';m.hidden=false;setTimeout(()=>m.hidden=true,4000)}
+async function api(action,q){const r=await(await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action,token},q))})).json();if(!r.ok)throw new Error(r.error);return r.data}
+const run=f=>async e=>{const b=e&&e.target&&e.target.closest('button');try{if(b){b.disabled=true;b.classList.add('load')}await f()}catch(x){say(x.message,true)}finally{if(b){b.disabled=false;b.classList.remove('load')}}};
+const act=async(a,q)=>{const r=await api(a,q),x=r.result;D=r.data;$('modal').hidden=true;draw();say(x.receipt?'Saved. Receipt '+x.receipt:x.added!=null?x.added+' learners imported, '+x.skipped+' skipped':'Saved')};
+const table=(h,rows)=>'<div class="c"><table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+(rows.map(r=>'<tr>'+r.map(v=>'<td>'+(v&&v.h?v.h:esc(v))+'</td>').join('')+'</tr>').join('')||'<tr><td>No records</td></tr>')+'</table></div>';
+const sum=a=>a.reduce((t,x)=>t+Number(x.amount),0),posted=()=>D.payments.filter(p=>p.status!=='Reversed'),who=id=>D.learners.find(l=>l.id===id)||{};
+const bal=(l,cat)=>sum(D.charges.filter(c=>c.learner_id===l.id&&(!cat||c.category===cat)))-sum(posted().filter(p=>p.learner_id===l.id&&(!cat||p.category===cat)));
+const group=(list,key)=>{const o={};list.forEach(x=>{const k=key(x);o[k]=(o[k]||0)+Number(x.amount)});return Object.keys(o).sort().map(k=>[k,ksh(o[k])])};
+const cards=a=>'<div class="g">'+a.map(x=>'<div class="k">'+x[0]+'<b>'+x[1]+'</b></div>').join('')+'</div><br>';
+const sel=(id,label,opts,v)=>'<div><label>'+label+'</label><select id="'+id+'">'+opts.map(o=>{const p=Array.isArray(o)?o:[o,o];return '<option value="'+esc(p[0])+'"'+(p[0]===v?' selected':'')+'>'+esc(p[1])+'</option>'}).join('')+'</select></div>';
+const inp=(id,label,v,type)=>'<div><label>'+label+'</label><input id="'+id+'" type="'+(type||'text')+'" value="'+esc(v)+'"></div>';
+const val=i=>$(i).value.trim(),people=()=>D.learners.map(l=>[l.id,l.adm+' - '+l.name+' ('+l.klass+')']);
+const payForm=(b,l,c)=>'<h3>Record payment</h3><div class="g">'+sel('pl','Learner',people(),l)+sel('pc','Category',CATS,c)+inp('pa','Amount',b?b.amount:'','number')+sel('pm','Channel',CHANNELS,b?'M-Pesa':'Cash')+inp('pr','Transaction code',b?b.code:'')+'</div><button class="b gr" id="ps">Save payment</button> <button class="b" id="mx">Close</button>';
+function openPay(b,l,c){$('modal').innerHTML='<div>'+payForm(b,l,c)+'</div>';$('modal').hidden=false;bindPay(b);$('mx').onclick=()=>$('modal').hidden=true}
+let F={q:'',klass:'',status:'',route:'',club:'Swimming'};
+const pills=(key,list)=>'<div class="tabs np">'+list.map(o=>'<button data-f="'+key+'|'+o[0]+'" class="'+(F[key]===o[0]?'on':'')+'">'+o[1]+'</button>').join('')+'</div>';
+function ledger(cat,extra,nobar){
+  const all=D.learners.map(l=>{const billed=sum(D.charges.filter(c=>c.learner_id===l.id&&c.category===cat)),paid=sum(posted().filter(p=>p.learner_id===l.id&&p.category===cat));return {l,billed,paid,s:paid>=billed?'Paid':paid>0?'Partial':'Due'}})
+    .filter(x=>x.billed||x.paid||(cat==='Transport'&&x.l.transport)||(cat==='Lunch'&&x.l.feeding==='Yes')||String(x.l.activities).split(',').includes(cat))
+    .filter(x=>(!F.klass||x.l.klass===F.klass)&&(!F.status||x.s===F.status)&&(cat!=='Transport'||!F.route||x.l.transport===F.route));
+  const t=k=>all.reduce((a,x)=>a+x[k],0);
+  return (nobar?'':'<div class="c np"><div class="g">'+inp('fq','Search name or adm no',F.q)+sel('fk','Class',[['','All classes']].concat(CLASSES.map(c=>[c,c])),F.klass)+sel('fs','Status',[['','All'],['Paid','Paid'],['Partial','Partial'],['Due','Due']],F.status)+'</div></div>')+
+    cards([['Learners',all.length],['Billed',ksh(t('billed'))],['Paid',ksh(t('paid'))],['Balance',ksh(t('billed')-t('paid'))]])+
+    table(['Adm','Name','Class',extra?'Route':'Dorm','Billed','Amount paid','Balance','Status',''],all.map(x=>[x.l.adm,x.l.name,x.l.klass,extra?ZONES[x.l.transport||'']:x.l.dorm,ksh(x.billed),ksh(x.paid),ksh(x.billed-x.paid),{h:x.billed?'<span class="st '+x.s+'">'+x.s+'</span>':'Not billed'},{h:'<button data-pay="'+x.l.id+'|'+cat+'">Pay</button>'}]));
+}
+const COLS=['adm','name','klass','gender','parent','phone','boarder','dorm','transport','feeding','activities'];
+function template(){const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet([COLS,['SBJ001','Sample Learner','Grade 4','Female','Parent Name','0712345678','No','','isebania','Yes','Swimming,Chess']]),'Learners');XLSX.writeFile(w,'learners-template.xlsx')}
+async function importFile(file){
+  const w=XLSX.read(await file.arrayBuffer()),rows=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{raw:false,defval:''});
+  const match=(v,list)=>list.find(x=>x.toLowerCase()===String(v).trim().toLowerCase())||'';
+  const learners=rows.map(r=>{const o={};COLS.forEach(c=>o[c]=String(r[c]||'').trim());o.klass=match(o.klass,CLASSES);o.boarder=match(o.boarder,['Yes','No'])||'No';o.feeding=match(o.feeding,['Yes','No'])||'No';o.gender=match(o.gender,['Male','Female']);o.transport=match(o.transport,Object.keys(ZONES));o.activities=o.activities.split(',').map(a=>match(a,CLUBS)).filter(String).join(',');if(/^[17]\d{8}$/.test(o.phone))o.phone='0'+o.phone;return o});
+  if(!learners.length)throw new Error('The file has no learners');
+  if(confirm('Import '+learners.length+' rows?'))await act('importLearners',{learners});
+}
+function bindPay(b){$('ps').onclick=run(()=>act('pay',{payment:{learner_id:val('pl'),category:val('pc'),amount:val('pa'),channel:val('pm'),ref:val('pr'),bank_id:b&&b.id}}))}
+function learnerForm(l){l=l||{};const has=String(l.activities||'').split(',');return '<div class="c np"><h3>'+(l.id?'Edit':'Admit')+' learner</h3><div class="g">'+inp('la','Admission no',l.adm)+inp('ln','Full name',l.name)+sel('lc','Class',CLASSES,l.klass)+sel('lg','Gender',['Male','Female'],l.gender)+inp('lp','Parent name',l.parent)+inp('lh','Parent phone',l.phone,'tel')+sel('lb','Boarder',['No','Yes'],l.boarder)+inp('ld','Dormitory',l.dorm)+sel('lt','Transport',Object.entries(ZONES),l.transport||'')+sel('lf','Feeding programme',['No','Yes'],l.feeding)+sel('ls','Status',['Active','Left'],l.status)+'</div><p>'+CLUBS.map(c=>'<label style="margin-right:12px"><input type="checkbox" style="width:auto" class="club" value="'+c+'"'+(has.includes(c)?' checked':'')+'> '+c+'</label>').join('')+'</p><button class="b" id="lsave">Save learner</button></div>'}
+function bindLearner(l){$('lsave').onclick=run(()=>act('saveLearner',{learner:{id:l&&l.id||'',adm:val('la'),name:val('ln'),klass:val('lc'),gender:val('lg'),parent:val('lp'),phone:val('lh'),boarder:val('lb'),dorm:val('ld'),transport:val('lt'),feeding:val('lf'),status:val('ls'),activities:[...document.querySelectorAll('.club:checked')].map(c=>c.value).join(',')}}))}
+function reports(){
+  const P=posted(),owing=D.learners.filter(l=>bal(l)>0),count=f=>{const o={};D.learners.filter(l=>l.status==='Active').forEach(l=>{const k=f(l);if(k)o[k]=(o[k]||0)+1});return Object.entries(o)};
+  const week=d=>{const x=new Date(d.slice(0,10));x.setUTCDate(x.getUTCDate()-(x.getUTCDay()+6)%7);return 'Week of '+x.toISOString().slice(0,10)};
+  const R={'Collections by term':()=>[['Term','Total'],group(P,p=>p.year+' Term '+p.term)],
+  'Collections by category':()=>[['Category','Total'],group(P,p=>p.category)],'Collections by channel':()=>[['Channel','Total'],group(P,p=>p.channel)],
+  'Daily collections':()=>[['Day','Total'],group(P,p=>p.date.slice(0,10))],'Weekly collections':()=>[['Week','Total'],group(P,p=>week(p.date))],'Monthly collections':()=>[['Month','Total'],group(P,p=>p.date.slice(0,7))],
+  'Outstanding by learner':()=>[['Adm','Name','Class','Balance'],owing.map(l=>[l.adm,l.name,l.klass,ksh(bal(l))])],
+  'Outstanding by class':()=>[['Class','Balance'],group(owing.map(l=>({k:l.klass,amount:bal(l)})),x=>x.k)],
+  'Reversed transactions':()=>[['Receipt','Learner','Amount','Reason'],D.payments.filter(p=>p.status==='Reversed').map(p=>[p.receipt,who(p.learner_id).name,ksh(p.amount),p.reason])],
+  'Learners by class':()=>[['Class','Learners'],count(l=>l.klass)],'Day scholars and boarders':()=>[['Type','Learners'],count(l=>l.boarder==='Yes'?'Boarder':'Day scholar')],
+  'Transport enrolment':()=>[['Adm','Name','Class','Route'],D.learners.filter(l=>l.transport).map(l=>[l.adm,l.name,l.klass,ZONES[l.transport]])],
+  'Dormitory allocation':()=>[['Dormitory','Adm','Name','Class'],D.learners.filter(l=>l.boarder==='Yes').sort((a,b)=>a.dorm.localeCompare(b.dorm)).map(l=>[l.dorm||'Not allocated',l.adm,l.name,l.klass])],
+  'Audit trail':()=>[['When','User','Action'],D.audit.map(a=>[a.at,a.user,a.action])]};
+  const r=R[rep]();return '<div class="c np" style="max-width:380px">'+sel('rs','Report category',Object.keys(R),rep)+'</div>'+cards([['Total collected',ksh(sum(P))],['Outstanding',ksh(owing.reduce((a,l)=>a+bal(l),0))],['Learners owing',owing.length],['Reversed',D.payments.length-P.length]])+'<div class="c np"><button class="b" id="pr1">Print / PDF</button> <button class="b gr" id="csv">Download CSV</button></div><h3>'+rep+'</h3>'+table(r[0],r[1]);
+}
+const PAGES={
+  Dashboard:()=>{
+    const P=posted(),day=n=>new Date(Date.now()+3*36e5-n*864e5).toISOString().slice(0,10),today=day(0),monday=day((new Date(today).getUTCDay()+6)%7);
+    const since=f=>P.filter(p=>f(p.date.slice(0,10))),card=(t,l)=>[t,ksh(sum(l))+'<small style="display:block;font-size:12px">'+l.length+' payments</small>'];
+    const billed=sum(D.charges),out=D.learners.reduce((t,l)=>t+Math.max(bal(l),0),0),term=D.charges.filter(c=>+c.year===D.settings.year&&+c.term===D.settings.term),tb=sum(term),tp=sum(P.filter(p=>+p.year===D.settings.year&&+p.term===D.settings.term)),pct=tb?Math.min(100,Math.round(tp/tb*100)):0;
+    const days=[6,5,4,3,2,1,0].map(n=>[day(n),sum(since(d=>d===day(n)))]),max=Math.max(1,...days.map(d=>d[1])),hr=(new Date().getUTCHours()+3)%24;
+    const classes=group(since(d=>d>=today.slice(0,7)).map(p=>({k:who(p.learner_id).klass,amount:p.amount})),x=>x.k).sort((a,b)=>b[1].replace(/\D/g,'')-a[1].replace(/\D/g,'')).slice(0,5);
+    return '<div class="hi"><h2>'+(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+', '+esc(user.name)+'</h2>'+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</div>'+
+    '<div class="c"><h3>Term '+D.settings.term+' '+D.settings.year+' collections: '+pct+'% received</h3><div class="pb"><i style="width:'+pct+'%"></i></div>'+ksh(tp)+' of '+ksh(tb)+'</div>'+
+    cards([card('Collected today',since(d=>d===today)),card('This week',since(d=>d>=monday)),card('This month',since(d=>d>=today.slice(0,7))),['Outstanding',ksh(out)+'<small style="display:block;font-size:12px">of '+ksh(billed)+' billed</small>']])+
+    cards([['Active learners',D.learners.filter(l=>l.status==='Active').length],['Boarders',D.learners.filter(l=>l.boarder==='Yes').length],['On transport',D.learners.filter(l=>l.transport).length],['SMS to verify',(D.bank||[]).filter(b=>b.status==='Pending').length]])+
+    '<div class="two"><div class="c"><h3>Last 7 days</h3><div class="bars">'+days.map(d=>'<div>'+(d[1]?(d[1]/1000).toFixed(1)+'k':'')+'<i style="height:'+Math.round(d[1]/max*110)+'px"></i>'+d[0].slice(8)+'</div>').join('')+'</div></div><div class="c"><h3>Top classes this month</h3>'+table(['Class','Collected'],classes)+'</div></div>'+
+    '<h3>Recent payments</h3>'+table(['Date','Learner','Class','Category','Amount','Channel'],P.slice(-8).reverse().map(p=>[p.date,who(p.learner_id).name,who(p.learner_id).klass,p.category,ksh(p.amount),p.channel]));
+  },
+  Learners:()=>(user.role==='admin'?'<div class="c"><h3>Bulk import from Excel</h3><button class="b gr" id="tpl">Download template</button> <input type="file" id="xl" accept=".xlsx,.xls,.csv" style="max-width:260px"></div>'+learnerForm():'')+table(['Adm','Name','Class','Boarder','Phone',''],D.learners.map(l=>[l.adm,l.name,l.klass,l.boarder,l.phone,{h:user.role==='admin'?'<button data-edit="'+l.id+'">Edit</button>':''}])),
+  'School Fees':()=>ledger('School fees'),Boarding:()=>{const v=(l,c,list)=>sum(list.filter(x=>x.learner_id===l.id&&x.category===c));return table(['Adm','Boarder','Class','Dorm','Boarding fee','Boarding paid','Shaving fee','Shaving paid','Balance',''],D.learners.filter(l=>l.boarder==='Yes').map(l=>[l.adm,l.name,l.klass,l.dorm,ksh(v(l,'Boarding',D.charges)),ksh(v(l,'Boarding',posted())),ksh(v(l,'Shaving',D.charges)),ksh(v(l,'Shaving',posted())),ksh(bal(l,'Boarding')+bal(l,'Shaving')),{h:'<button class="act" data-pay="'+l.id+'|Boarding">Pay boarding</button> <button class="act rv" data-pay="'+l.id+'|Shaving">Pay shaving</button>'}]))},
+  Transport:()=>pills('route',[['','All routes']].concat(Object.entries(ZONES).slice(1)))+ledger('Transport',true),Lunch:()=>ledger('Lunch'),
+  Activities:()=>pills('club',CLUBS.concat(['Activity fee','Exam']).map(c=>[c,c]))+ledger(F.club),
+  'Bank & M-Pesa Payments':()=>'<div id="bf"></div>'+table(['Received','Message','Amount','Status',''],D.bank.slice().reverse().map(b=>[b.at,{h:'<div style="white-space:normal;min-width:220px">'+esc(b.message)+'</div>'},ksh(b.amount),b.status,{h:b.status==='Pending'?'<button data-ok="'+b.id+'">Verify</button> <button data-no="'+b.id+'">Reject</button>':''}])),
+  Receipts:()=>table(['Receipt','Date','Learner','Category','Amount','Status',''],D.payments.slice().reverse().map(p=>[p.receipt,p.date,who(p.learner_id).name,p.category,ksh(p.amount),p.status,{h:p.status==='Posted'?'<button class="act" data-print="'+p.id+'">Print</button>'+(user.role==='admin'?' <button class="act rv" data-rev="'+p.id+'">Reverse</button>':''):''}])),
+  'Payment Reconciliation':()=>cards(CHANNELS.map(c=>[c,ksh(sum(posted().filter(p=>p.channel===c)))]).concat([['SMS awaiting verification',ksh(sum(D.bank.filter(b=>b.status==='Pending')))]]))+'<p>Compare these totals with your M-Pesa and bank statements.</p>'+table(['Code','Learner','Channel','Amount','Date'],posted().filter(p=>p.channel!=='Cash').map(p=>[p.ref,who(p.learner_id).name,p.channel,ksh(p.amount),p.date])),
+  'Reports & Audit':reports,
+  'System Settings':()=>{const names={year:'Current year',term:'Current term',fee_pre:'Fees: Pre-School',fee_g13:'Fees: Grade 1-3',fee_g45:'Fees: Grade 4-5',fee_g69:'Fees: Grade 6-9',tr_isebania:'Transport: Isebania',tr_outside:'Transport: out of town',tr_tarime:'Transport: Tarime',board_low:'Boarding: Pre-School to G3',board_high:'Boarding: Grade 4-9',shaving:'Shaving (boarders)',feeding:'Feeding programme',exam_low:'Exam: up to Grade 3',exam_high:'Exam: Grade 4-9',activity:'Activity fee (yearly)'};return '<div class="c"><div class="g">'+Object.keys(D.settings).map(k=>inp('s_'+k,names[k]||k,D.settings[k],'number')).join('')+'</div><button class="b" id="ss">Save fees</button> <button class="b gr" id="bt">Bill current term</button></div>'}
+};
+function draw(){
+  const names=Object.keys(PAGES).filter(n=>user.role==='admin'||['Dashboard','Learners','School Fees','Activities','Receipts'].includes(n));
+  $('side').innerHTML='<img src="logo.png" alt=""><h3>St. Bakhita Junior</h3>'+names.map(n=>'<button data-p="'+n+'" class="'+(n===page?'on':'')+'">'+n+'</button>').join('')+'<button id="lo">Log out</button>';
+  $('title').textContent=page;$('view').innerHTML=PAGES[page]();
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{page=b.dataset.p;$('side').classList.remove('open');draw()});$('lo').onclick=()=>location.reload();
+  const each=(a,f)=>document.querySelectorAll('[data-'+a+']').forEach(b=>b.onclick=run(()=>f(b.dataset[a])));
+  each('f',v=>{const [k,x]=v.split('|');F[k]=x;draw()});each('pay',v=>{const [l,c]=v.split('|');openPay(null,l,c)});each('rep',v=>{rep=v;draw()});
+  if($('fk')){$('fk').onchange=()=>{F.klass=val('fk');draw()};$('fs').onchange=()=>{F.status=val('fs');draw()};const find=()=>{F.q=$('fq').value;const s=F.q.toLowerCase();$('view').querySelectorAll('table tr').forEach((r,i)=>{if(r.querySelector('td'))r.hidden=!r.textContent.toLowerCase().includes(s)})};$('fq').oninput=find;find()}
+  if($('tpl')){$('tpl').onclick=run(template);$('xl').onchange=run(()=>importFile($('xl').files[0]))}if($('lsave'))bindLearner();
+  each('edit',id=>{$('view').innerHTML=learnerForm(who(id));bindLearner(who(id))});
+  each('ok',id=>{const b=D.bank.find(x=>x.id===id);openPay(b)});
+  each('no',async id=>{if(confirm('Reject this message?'))await act('rejectBank',{id})});
+  each('rev',async id=>{const reason=prompt('Reason for reversal');if(reason)await act('reverse',{id,reason,info:reason})});
+  each('print',id=>{const p=D.payments.find(x=>x.id===id),l=who(p.learner_id),due=bal(l);
+    $('view').innerHTML='<div class="rc"><div class="wm">ST. BAKHITA JUNIOR SCHOOL</div><img src="logo.png" alt=""><h2>St. Bakhita Junior School</h2><p><b>TERM '+esc(p.term)+' '+esc(p.year)+' · PAYMENT RECEIPT</b></p>'+[['Learner',l.name],['Admission No',l.adm],['Class',l.klass],['Paid for',p.category],['Channel',p.channel+' '+p.ref],['Served by',p.by],['Total balance',ksh(due)]].map(x=>'<div class="r"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+'<div class="box">PAID '+ksh(p.amount)+'</div><div class="r" style="border:0"><span>Receipt No: <b>'+esc(p.receipt)+'</b></span><span>Issued: '+esc(p.date.slice(0,10))+'</span></div><small>This receipt is valid only when issued by the school and is void if altered.</small></div><p class="np" style="text-align:center"><button class="act" id="rp">Print receipt</button> <button class="act rv" id="rb">Back</button></p>';
+    $('rp').onclick=()=>print();$('rb').onclick=draw});
+  if($('rs'))$('rs').onchange=()=>{rep=val('rs');draw()};
+  if($('pr1')){$('pr1').onclick=()=>print();$('csv').onclick=()=>{const t=[...$('view').querySelectorAll('tr')].map(r=>[...r.children].map(c=>'"'+c.textContent.replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=rep+'.csv';a.click()}}
+  if($('ss'))$('ss').onclick=run(()=>{const values={};Object.keys(D.settings).forEach(k=>values[k]=val('s_'+k));return act('saveSettings',{values})});
+  if($('bt'))$('bt').onclick=run(async()=>{if(confirm('Bill all active learners for the saved term? This replaces that term’s charges.'))await act('billTerm')});
+}
+$('menu').onclick=()=>$('side').classList.toggle('open');
+$('go').onclick=run(async()=>{const r=await api('login',{username:val('un'),password:$('pw').value});token=r.token;user=r.user;D=r.data;draw();$('login').hidden=true;$('app').hidden=false});
+</script></body></html>
