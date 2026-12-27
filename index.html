@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>St. Bakhita Junior School</title><link rel="icon" href="logo.png">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>St. Bakhita Junior School</title><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="St. Bakhita">
 <style>
 :root{--red:#D81E12;--black:#111;--green:#1E8E1E;--line:#e3e3e3}*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#f6f7f6;color:var(--black)}
 h1,h2,h3{margin:0 0 10px;font-family:Georgia,serif}aside{position:fixed;inset:0 auto 0 0;width:230px;background:var(--black);color:#fff;overflow:auto;padding:12px;z-index:5}
@@ -33,7 +33,7 @@ button.act{border:0;border-radius:7px;color:#fff;font-weight:700;padding:5px 11p
 @page{margin:0}@media print{body{background:#fff}main{padding:10mm}header,.np{display:none!important}}
 .k:nth-child(2){border-left-color:var(--red)}.k:nth-child(3){border-left-color:#1565C0}.k:nth-child(4){border-left-color:#111}
 </style></head><body>
-<div id="login"><i class="bub" style="left:8%;width:44px;height:44px"></i><i class="bub" style="left:24%;width:22px;height:22px;animation-delay:4s"></i><i class="bub" style="left:72%;width:60px;height:60px;animation-delay:2s"></i><i class="bub" style="left:90%;width:30px;height:30px;animation-delay:6s"></i><div class="c"><img src="logo.png" alt="School crest"><h2>St. Bakhita Junior School</h2><input id="un" placeholder="Username"><input id="pw" type="password" placeholder="Password"><button class="b" id="go">Log in</button></div></div>
+<div id="login"><i class="bub" style="left:8%;width:44px;height:44px"></i><i class="bub" style="left:24%;width:22px;height:22px;animation-delay:4s"></i><i class="bub" style="left:72%;width:60px;height:60px;animation-delay:2s"></i><i class="bub" style="left:90%;width:30px;height:30px;animation-delay:6s"></i><div class="c"><img src="logo.png" alt="School crest"><h2>St. Bakhita Junior School</h2><input id="un" placeholder="Username"><input id="pw" type="password" placeholder="Password"><button class="b" id="go">Log in</button> <button class="b gr" id="ib">Install app</button><p id="how"></p></div></div>
 <div id="app" hidden><aside id="side"></aside><main><header><button class="b" id="menu">☰</button><h1 id="title"></h1></header><div id="view"></div></main></div><div id="msg" hidden></div><div id="modal" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
@@ -114,7 +114,7 @@ const PAGES={
   'Bank & M-Pesa Payments':()=>{
     const pend=D.bank.filter(b=>b.status==='Pending').reverse();
     return '<p class="np"><button class="act" id="rf">Check for new messages</button></p>'+(pend.map(b=>{const l=D.learners.find(x=>x.id===b.learner_id),first=l?l.name.trim().split(/\s+/)[0]:'';
-      const nameOk=l&&String(b.message).toUpperCase().replace(/[^A-Z0-9#]/g,'').includes('22877#'+(l.adm+first).toUpperCase().replace(/[^A-Z0-9]/g,''));
+      const nameOk=l&&String(b.message).toUpperCase().replace(/[^A-Z0-9#]/g,'').replace(/#/g,'').includes((l.adm+first).toUpperCase().replace(/[^A-Z0-9]/g,''));
       return '<div class="c bk" data-bank="'+b.id+'"><h2>'+ksh(b.amount)+' <small>'+esc(b.code||'no code')+'</small></h2><small>'+esc(b.at)+' · from '+esc(b.sender||'unknown')+'</small><p>'+esc(b.message)+'</p><p>'+(l?'<span class="st '+(nameOk?'Paid':'Partial')+'">'+(nameOk?'Matched: ':'Admission matched, CHECK NAME: ')+esc(l.name+' · '+l.adm+' · '+l.klass)+'</span>':'<span class="st Due">No learner matched. Choose one below.</span>')+'</p><div class="ln"></div><p><b class="left"></b></p><button class="act sp">+ Split</button> <button class="act rv ap">Approve</button> <button class="b" data-no="'+b.id+'">Reject</button></div>'}).join('')||'<div class="c">No messages waiting for approval.</div>')+
     '<h3>Handled</h3>'+table(['Received','Code','Amount','Adm no','Status'],D.bank.filter(b=>b.status!=='Pending').reverse().map(b=>[b.at,b.code,ksh(b.amount),b.adm||'-',b.status]));
   },
@@ -163,4 +163,12 @@ function draw(){
 }
 $('menu').onclick=()=>$('side').classList.toggle('open');
 $('go').onclick=run(async()=>{const r=await api('login',{username:val('un'),password:$('pw').value});token=r.token;user=r.user;D=r.data;draw();$('login').hidden=true;$('app').hidden=false});
-</script></body></html>
+</script><script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let ask;const ib=document.getElementById('ib');
+ib.hidden=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+addEventListener('appinstalled',()=>ib.hidden=true);
+ib.onclick=()=>{if(ask){ask.prompt();ask=null;return}document.getElementById('how').textContent=/iphone|ipad/i.test(navigator.userAgent)?'In Safari, tap Share, then “Add to Home Screen”.':'Open the browser menu, then tap “Install app” or “Add to Home screen”.'};
+</script>
+</body></html>
