@@ -32,9 +32,13 @@ button.act{border:0;border-radius:7px;color:#fff;font-weight:700;padding:5px 11p
 .rc .r{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid #999;text-align:left}.rc .box{border:3px solid var(--green);color:var(--green);font:900 24px system-ui;padding:14px;margin:18px 0}
 @page{margin:0}@media print{body{background:#fff}main{padding:10mm}header,.np{display:none!important}}
 .k:nth-child(2){border-left-color:var(--red)}.k:nth-child(3){border-left-color:#1565C0}.k:nth-child(4){border-left-color:#111}
+#ask{position:fixed;inset:0;z-index:25;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px}#ask>div{background:#fff;border-radius:20px;padding:24px;width:360px;text-align:center;border-top:6px solid var(--red);animation:pop .3s both}
+#msg{z-index:30;width:max-content;max-width:90%;animation:pop .35s both;box-shadow:0 10px 30px #0005}#rfh{background:var(--green);margin:0}
+.quiet #view>*{animation:none}td .act{margin-right:4px}.act.dk{background:#111}.act.del{background:var(--red)}
+.pager{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-bottom:14px}
 </style></head><body>
 <div id="login"><i class="bub" style="left:8%;width:44px;height:44px"></i><i class="bub" style="left:24%;width:22px;height:22px;animation-delay:4s"></i><i class="bub" style="left:72%;width:60px;height:60px;animation-delay:2s"></i><i class="bub" style="left:90%;width:30px;height:30px;animation-delay:6s"></i><div class="c"><img src="logo.png" alt="School crest"><h2>St. Bakhita Junior School</h2><input id="un" placeholder="Username"><input id="pw" type="password" placeholder="Password"><button class="b" id="go">Log in</button> <button class="b gr" id="ib">Install app</button><p id="how"></p></div></div>
-<div id="app" hidden><aside id="side"></aside><main><header><button class="b" id="menu">☰</button><h1 id="title"></h1></header><div id="view"></div></main></div><div id="msg" hidden></div><div id="modal" hidden></div>
+<div id="app" hidden><aside id="side"></aside><main><header><button class="b" id="menu">☰</button><h1 id="title"></h1><button class="b" id="rfh">⟳ Refresh</button></header><div id="view"></div></main></div><div id="msg" hidden></div><div id="modal" hidden></div><div id="ask" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzpv2K2MzWDKHaFiKMqpxNHdapb4bsvomMJxzvSoWHQCkFdXMw8E3BxwsSaSCQFvE2PJw/exec';
@@ -43,10 +47,13 @@ let token,user,D,page='Dashboard',rep='Collections by term';
 const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ksh=n=>'KSh '+Number(n||0).toLocaleString();
 function say(t,bad){const m=$('msg');m.textContent=(bad?'✕ ':'✓ ')+t;m.className=bad?'bad':'';m.hidden=false;setTimeout(()=>m.hidden=true,4000)}
 async function api(action,q){const r=await(await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action,token},q))})).json();if(!r.ok)throw new Error(r.error);return r.data}
+function ask(text,needReason){return new Promise(res=>{const a=$('ask');a.innerHTML='<div><h3>'+esc(text)+'</h3>'+(needReason?'<input id="why" placeholder="Type the reason">':'')+'<button class="b gr" id="ay">Yes, continue</button> <button class="b" id="an">Cancel</button></div>';a.hidden=false;
+  const end=v=>{a.hidden=true;res(v)};$('an').onclick=()=>end(false);$('ay').onclick=()=>{if(!needReason)return end(true);const v=$('why').value.trim();if(v)end(v);else $('why').focus()}})}
+const clean=d=>{d.all=d.learners.map(l=>Object.assign({},l,{adm:String(l.adm).split('~')[0]}));d.learners=d.all.filter(l=>l.status!=='Deleted');const ok={};d.learners.forEach(l=>ok[l.id]=1);d.charges=d.charges.filter(c=>ok[c.learner_id]);return d};
 const run=f=>async e=>{const b=e&&e.target&&e.target.closest('button');try{if(b){b.disabled=true;b.classList.add('load')}await f()}catch(x){say(x.message,true)}finally{if(b){b.disabled=false;b.classList.remove('load')}}};
-const act=async(a,q)=>{const r=await api(a,q),x=r.result;D=r.data;$('modal').hidden=true;draw();say(x.receipt?'Saved. Receipt '+x.receipt:x.added!=null?x.added+' learners imported, '+x.skipped+' skipped':'Saved')};
+const act=async(a,q)=>{const r=await api(a,q),x=r.result;D=clean(r.data);$('modal').hidden=true;draw();say(x.receipt?'Saved. Receipt '+x.receipt:x.added!=null?x.added+' learners imported, '+x.skipped+' skipped':'Saved')};
 const table=(h,rows)=>'<div class="c"><table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+(rows.map(r=>'<tr>'+r.map(v=>'<td>'+(v&&v.h?v.h:esc(v))+'</td>').join('')+'</tr>').join('')||'<tr><td>No records</td></tr>')+'</table></div>';
-const sum=a=>a.reduce((t,x)=>t+Number(x.amount),0),posted=()=>D.payments.filter(p=>p.status!=='Reversed'),who=id=>D.learners.find(l=>l.id===id)||{};
+const sum=a=>a.reduce((t,x)=>t+Number(x.amount),0),posted=()=>D.payments.filter(p=>p.status!=='Reversed'),who=id=>D.all.find(l=>l.id===id)||{};
 const bal=(l,cat)=>sum(D.charges.filter(c=>c.learner_id===l.id&&(!cat||c.category===cat)))-sum(posted().filter(p=>p.learner_id===l.id&&(!cat||p.category===cat)));
 const group=(list,key)=>{const o={};list.forEach(x=>{const k=key(x);o[k]=(o[k]||0)+Number(x.amount)});return Object.keys(o).sort().map(k=>[k,ksh(o[k])])};
 const cards=a=>'<div class="g">'+a.map(x=>'<div class="k">'+x[0]+'<b>'+x[1]+'</b></div>').join('')+'</div><br>';
@@ -73,7 +80,7 @@ async function importFile(file){
   const match=(v,list)=>list.find(x=>x.toLowerCase()===String(v).trim().toLowerCase())||'';
   const learners=rows.map(r=>{const o={};COLS.forEach(c=>o[c]=String(r[c]||'').trim());o.klass=match(o.klass,CLASSES);o.boarder=match(o.boarder,['Yes','No'])||'No';o.feeding=match(o.feeding,['Yes','No'])||'No';o.gender=match(o.gender,['Male','Female']);o.transport=match(o.transport,Object.keys(ZONES));o.activities=o.activities.split(',').map(a=>match(a,CLUBS)).filter(String).join(',');if(/^[17]\d{8}$/.test(o.phone))o.phone='0'+o.phone;return o});
   if(!learners.length)throw new Error('The file has no learners');
-  if(confirm('Import '+learners.length+' rows?'))await act('importLearners',{learners});
+  if(await ask('Import '+learners.length+' learners?'))await act('importLearners',{learners});
 }
 function bindPay(b){$('ps').onclick=run(()=>act('pay',{payment:{learner_id:val('pl'),category:val('pc'),amount:val('pa'),channel:val('pm'),ref:val('pr'),bank_id:b&&b.id}}))}
 function learnerForm(l){l=l||{};const has=String(l.activities||'').split(',');return '<div class="c np"><h3>'+(l.id?'Edit':'Admit')+' learner</h3><div class="g">'+inp('la','Admission no',l.adm)+inp('ln','Full name',l.name)+sel('lc','Class',CLASSES,l.klass)+sel('lg','Gender',['Male','Female'],l.gender)+inp('lp','Parent name',l.parent)+inp('lh','Parent phone',l.phone,'tel')+sel('lb','Boarder',['No','Yes'],l.boarder)+inp('ld','Dormitory',l.dorm)+sel('lt','Transport',Object.entries(ZONES),l.transport||'')+sel('lf','Feeding programme',['No','Yes'],l.feeding)+sel('ls','Status',['Active','Left'],l.status)+'</div><p>'+CLUBS.map(c=>'<label style="margin-right:12px"><input type="checkbox" style="width:auto" class="club" value="'+c+'"'+(has.includes(c)?' checked':'')+'> '+c+'</label>').join('')+'</p><button class="b" id="lsave">Save learner</button></div>'}
@@ -107,7 +114,8 @@ const PAGES={
     '<div class="two"><div class="c"><h3>Last 7 days</h3><div class="bars">'+days.map(d=>'<div>'+(d[1]?(d[1]/1000).toFixed(1)+'k':'')+'<i style="height:'+Math.round(d[1]/max*110)+'px"></i>'+d[0].slice(8)+'</div>').join('')+'</div></div><div class="c"><h3>Top classes this month</h3>'+table(['Class','Collected'],classes)+'</div></div>'+
     '<h3>Recent payments</h3>'+table(['Date','Learner','Class','Category','Amount','Channel'],P.slice(-8).reverse().map(p=>[p.date,who(p.learner_id).name,who(p.learner_id).klass,p.category,ksh(p.amount),p.channel]));
   },
-  Learners:()=>(user.role==='admin'?'<div class="c"><h3>Bulk import from Excel</h3><button class="b gr" id="tpl">Download template</button> <input type="file" id="xl" accept=".xlsx,.xls,.csv" style="max-width:260px"></div>'+learnerForm():'')+table(['Adm','Name','Class','Boarder','Phone',''],D.learners.map(l=>[l.adm,l.name,l.klass,l.boarder,l.phone,{h:user.role==='admin'?'<button data-edit="'+l.id+'">Edit</button>':''}])),
+  Learners:()=>(user.role==='admin'?'<div class="c"><button class="b gr" id="reg">+ Register a new learner</button></div><div class="c"><h3>Bulk import from Excel</h3><button class="b gr" id="tpl">Download template</button> <input type="file" id="xl" accept=".xlsx,.xls,.csv" style="max-width:260px"></div>':'')+
+    '<div class="c"><h3>Find and manage learners</h3><div class="g">'+inp('sq','Search name or adm no',LF.q)+sel('sk','Class',[['','All classes']].concat(CLASSES.map(c=>[c,c])),LF.klass)+sel('sg','Gender',[['','All'],['Male','Male'],['Female','Female']],LF.gender)+sel('so','Sort by',[['name','Name A-Z'],['desc','Name Z-A'],['adm','Admission no'],['class','Class']],LF.sort)+'</div></div><div id="llist"></div>',
   'School Fees':()=>ledger('School fees'),Boarding:()=>{const v=(l,c,list)=>sum(list.filter(x=>x.learner_id===l.id&&x.category===c));return table(['Adm','Boarder','Class','Dorm','Boarding fee','Boarding paid','Shaving fee','Shaving paid','Balance',''],D.learners.filter(l=>l.boarder==='Yes').map(l=>[l.adm,l.name,l.klass,l.dorm,ksh(v(l,'Boarding',D.charges)),ksh(v(l,'Boarding',posted())),ksh(v(l,'Shaving',D.charges)),ksh(v(l,'Shaving',posted())),ksh(bal(l,'Boarding')+bal(l,'Shaving')),{h:'<button class="act" data-pay="'+l.id+'|Boarding">Pay boarding</button> <button class="act rv" data-pay="'+l.id+'|Shaving">Pay shaving</button>'}]))},
   Transport:()=>pills('route',[['','All routes']].concat(Object.entries(ZONES).slice(1)))+ledger('Transport',true),Lunch:()=>ledger('Lunch'),
   Activities:()=>pills('club',CLUBS.concat(['Activity fee','Exam']).map(c=>[c,c]))+ledger(F.club),
@@ -137,9 +145,29 @@ function bindBank(card){
   line(b.learner_id,b.amount);
   card.querySelector('.sp').onclick=()=>{const used=[...box.querySelectorAll('input')].reduce((t,i)=>t+Number(i.value),0);line(b.learner_id,Math.max(b.amount-used,0)||'')};
   card.querySelector('.ap').onclick=run(async()=>{const parts=[...box.children].map(d=>({learner_id:d.querySelector('.pl').value,category:d.querySelector('.pc').value,amount:Number(d.querySelector('input').value)}));
-    if(confirm('Have you confirmed '+ksh(b.amount)+' was received? Approve?'))await act('approveBank',{bank_id:b.id,parts,info:b.code})});
+    if(await ask('Have you confirmed '+ksh(b.amount)+' was received? Approve it?'))await act('approveBank',{bank_id:b.id,parts,info:b.code})});
 }
+let LF={q:'',klass:'',gender:'',sort:'name',page:1};
+function drawList(){
+  const cmp=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'}),q=LF.q.trim().toLowerCase();
+  const list=D.learners.filter(l=>(!LF.klass||l.klass===LF.klass)&&(!LF.gender||l.gender===LF.gender)&&(l.name+' '+l.adm).toLowerCase().includes(q))
+    .sort((a,b)=>LF.sort==='desc'?cmp(b.name,a.name):LF.sort==='adm'?cmp(a.adm,b.adm):LF.sort==='class'?CLASSES.indexOf(a.klass)-CLASSES.indexOf(b.klass)||cmp(a.name,b.name):cmp(a.name,b.name));
+  const pages=Math.max(1,Math.ceil(list.length/20));LF.page=Math.min(LF.page,pages);
+  const btn=(a,l,t,c)=>'<button class="act '+c+'" data-la="'+a+'|'+l.id+'">'+t+'</button>';
+  $('llist').innerHTML=table(['Adm no','Name','Class','Gender','Boarder','Phone','Balance','Actions'],list.slice((LF.page-1)*20,LF.page*20).map(l=>[l.adm,l.name,l.klass,l.gender,l.boarder,l.phone,ksh(bal(l)),{h:btn('view',l,'Profile','dk')+(user.role==='admin'?btn('edit',l,'Edit','')+btn('del',l,'Delete','del'):'')+btn('print',l,'Print','rv')}]))+
+    '<div class="pager"><span>'+list.length+' learners</span><button class="act dk" id="pp">← Prev</button><span>Page '+LF.page+' of '+pages+'</span><button class="act dk" id="pn">Next →</button></div>';
+  $('pp').disabled=LF.page<2;$('pn').disabled=LF.page>=pages;$('pp').onclick=()=>{LF.page--;drawList()};$('pn').onclick=()=>{LF.page++;drawList()};
+  $('llist').querySelectorAll('[data-la]').forEach(b=>b.onclick=run(async()=>{const [a,id]=b.dataset.la.split('|'),l=who(id);
+    if(a==='edit')openForm(l);else if(a==='view')profile(l);else if(a==='print')printLearner(l);
+    else if(await ask('Delete '+l.name+' ('+l.adm+')? Payment records are kept.'))await act('saveLearner',{learner:{id,adm:l.adm+'~'+id,name:l.name,klass:l.klass,status:'Deleted'},info:'delete '+l.adm})}));
+}
+function openForm(l){$('modal').innerHTML='<div style="width:640px">'+learnerForm(l)+'<button class="b" id="mx">Close</button></div>';$('modal').hidden=false;bindLearner(l);$('mx').onclick=()=>$('modal').hidden=true}
+const details=l=>[['Admission No',l.adm],['Class',l.klass],['Gender',l.gender],['Parent',l.parent],['Phone',l.phone],['Boarder',l.boarder==='Yes'?'Yes, '+(l.dorm||'no dormitory'):'No'],['Transport',ZONES[l.transport||'']],['Feeding',l.feeding],['Activities',l.activities],['Balance',ksh(bal(l))]].map(x=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #ccc"><span>'+x[0]+'</span><b>'+esc(x[1]||'-')+'</b></div>').join('');
+const history=l=>table(['Date','Receipt','Paid for','Amount','Status'],D.payments.filter(p=>p.learner_id===l.id).reverse().map(p=>[p.date.slice(0,10),p.receipt,p.category,ksh(p.amount),p.status]));
+function profile(l){$('modal').innerHTML='<div style="width:640px"><h2>'+esc(l.name)+'</h2>'+details(l)+'<h3 style="margin-top:14px">Payments</h3>'+history(l)+'<button class="b" id="mx">Close</button></div>';$('modal').hidden=false;$('mx').onclick=()=>$('modal').hidden=true}
+function printLearner(l){$('view').innerHTML='<div class="rc" style="max-width:600px"><img src="logo.png" alt=""><h2>St. Bakhita Junior School</h2><p><b>LEARNER DETAILS</b></p><h3>'+esc(l.name)+'</h3><div style="text-align:left">'+details(l)+'</div><h3 style="margin-top:14px">Payments</h3>'+history(l)+'</div><p class="np" style="text-align:center"><button class="act" id="rp">Print</button> <button class="act rv" id="rb">Back</button></p>';$('rp').onclick=()=>print();$('rb').onclick=draw;scrollTo(0,0)}
 function draw(){
+  dirty=false;
   const names=Object.keys(PAGES).filter(n=>user.role==='admin'||['Dashboard','Learners','School Fees','Activities','Receipts'].includes(n));
   $('side').innerHTML='<img src="logo.png" alt=""><h3>St. Bakhita Junior</h3>'+names.map(n=>'<button data-p="'+n+'" class="'+(n===page?'on':'')+'">'+n+'</button>').join('')+'<button id="lo">Log out</button>';
   $('title').textContent=page;$('view').innerHTML=PAGES[page]();
@@ -147,28 +175,38 @@ function draw(){
   const each=(a,f)=>document.querySelectorAll('[data-'+a+']').forEach(b=>b.onclick=run(()=>f(b.dataset[a])));
   each('f',v=>{const [k,x]=v.split('|');F[k]=x;draw()});each('pay',v=>{const [l,c]=v.split('|');openPay(null,l,c)});each('rep',v=>{rep=v;draw()});
   if($('fk')){$('fk').onchange=()=>{F.klass=val('fk');draw()};$('fs').onchange=()=>{F.status=val('fs');draw()};const find=()=>{F.q=$('fq').value;const s=F.q.toLowerCase();$('view').querySelectorAll('table tr').forEach((r,i)=>{if(r.querySelector('td'))r.hidden=!r.textContent.toLowerCase().includes(s)})};$('fq').oninput=find;find()}
-  if($('tpl')){$('tpl').onclick=run(template);$('xl').onchange=run(()=>importFile($('xl').files[0]))}if($('lsave'))bindLearner();
-  each('edit',id=>{$('view').innerHTML=learnerForm(who(id));bindLearner(who(id))});
-  if($('rf'))$('rf').onclick=run(async()=>{D=(await api('load')).data;draw()});
+  if($('tpl')){$('tpl').onclick=run(template);$('xl').onchange=run(()=>importFile($('xl').files[0]))}if($('llist')){const on=(id,k,e)=>$(id)[e]=()=>{LF[k]=$(id).value;LF.page=1;drawList()};on('sq','q','oninput');on('sk','klass','onchange');on('sg','gender','onchange');on('so','sort','onchange');drawList()}
+  if($('reg'))$('reg').onclick=()=>openForm();
+  if($('rf'))$('rf').onclick=run(async()=>{D=clean((await api('load')).data);draw()});
   document.querySelectorAll('.bk').forEach(bindBank);
-  each('no',async id=>{if(confirm('Reject this message?'))await act('rejectBank',{id})});
-  each('rev',async id=>{const reason=prompt('Reason for reversal');if(reason)await act('reverse',{id,reason,info:reason})});
+  each('no',async id=>{if(await ask('Reject this message?'))await act('rejectBank',{id})});
+  each('rev',async id=>{const reason=await ask('Reverse this payment?',true);if(reason)await act('reverse',{id,reason,info:reason})});
   each('print',id=>{const p=D.payments.find(x=>x.id===id),l=who(p.learner_id),due=bal(l);
     $('view').innerHTML='<div class="rc"><div class="wm">ST. BAKHITA JUNIOR SCHOOL</div><img src="logo.png" alt=""><h2>St. Bakhita Junior School</h2><p><b>TERM '+esc(p.term)+' '+esc(p.year)+' · PAYMENT RECEIPT</b></p>'+[['Learner',l.name],['Admission No',l.adm],['Class',l.klass],['Paid for',p.category],['Channel',p.channel+' '+p.ref],['Served by',p.by],['Total balance',ksh(due)]].map(x=>'<div class="r"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+'<div class="box">PAID '+ksh(p.amount)+'</div><div class="r" style="border:0"><span>Receipt No: <b>'+esc(p.receipt)+'</b></span><span>Issued: '+esc(p.date.slice(0,10))+'</span></div><small>This receipt is valid only when issued by the school and is void if altered.</small></div><p class="np" style="text-align:center"><button class="act" id="rp">Print receipt</button> <button class="act rv" id="rb">Back</button></p>';
     $('rp').onclick=()=>print();$('rb').onclick=draw});
   if($('rs'))$('rs').onchange=()=>{rep=val('rs');draw()};
   if($('pr1')){$('pr1').onclick=()=>print();$('csv').onclick=()=>{const t=[...$('view').querySelectorAll('tr')].map(r=>[...r.children].map(c=>'"'+c.textContent.replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=rep+'.csv';a.click()}}
   if($('ss'))$('ss').onclick=run(()=>{const values={};Object.keys(D.settings).forEach(k=>values[k]=val('s_'+k));return act('saveSettings',{values})});
-  if($('bt'))$('bt').onclick=run(async()=>{if(confirm('Bill all active learners for the saved term? This replaces that term’s charges.'))await act('billTerm')});
+  if($('bt'))$('bt').onclick=run(async()=>{if(await ask('Bill all active learners for the saved term? This replaces that term’s charges.'))await act('billTerm')});
 }
+let busy=false,dirty=false;
+async function refresh(manual){
+  if(!token||busy)return;const el=document.activeElement;
+  if(!manual&&(document.hidden||dirty||!$('modal').hidden||!$('ask').hidden||$('view').querySelector('.rc')||page==='System Settings'||(el&&/INPUT|SELECT|TEXTAREA/.test(el.tagName))))return;
+  busy=true;try{const n=clean((await api('load')).data);const changed=JSON.stringify(n)!==JSON.stringify(D);
+    if(manual||(changed&&!dirty&&$('modal').hidden&&$('ask').hidden)){D=n;const y=scrollY;document.body.classList.toggle('quiet',!manual);draw();scrollTo(0,y)}
+    if(manual)say('Refreshed')}catch(x){if(manual||/Session/.test(x.message))say(x.message,true)}finally{busy=false}
+}
+$('rfh').onclick=run(()=>refresh(true));setInterval(()=>refresh(),30000);
+$('view').addEventListener('input',e=>{if(e.target.closest('.bk'))dirty=true});$('view').addEventListener('click',e=>{if(e.target.closest('.sp,.ln'))dirty=true});
 $('menu').onclick=()=>$('side').classList.toggle('open');
-$('go').onclick=run(async()=>{const r=await api('login',{username:val('un'),password:$('pw').value});token=r.token;user=r.user;D=r.data;draw();$('login').hidden=true;$('app').hidden=false});
+$('go').onclick=run(async()=>{const r=await api('login',{username:val('un'),password:$('pw').value});token=r.token;user=r.user;D=clean(r.data);draw();$('login').hidden=true;$('app').hidden=false});
 </script><script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-let ask;const ib=document.getElementById('ib');
+let deferred;const ib=document.getElementById('ib');
 ib.hidden=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 addEventListener('appinstalled',()=>ib.hidden=true);
-ib.onclick=()=>{if(ask){ask.prompt();ask=null;return}document.getElementById('how').textContent=/iphone|ipad/i.test(navigator.userAgent)?'In Safari, tap Share, then “Add to Home Screen”.':'Open the browser menu, then tap “Install app” or “Add to Home screen”.'};
+ib.onclick=()=>{if(deferred){deferred.prompt();deferred=null;return}document.getElementById('how').textContent=/iphone|ipad/i.test(navigator.userAgent)?'In Safari, tap Share, then “Add to Home Screen”.':'Open the browser menu, then tap “Install app” or “Add to Home screen”.'};
 </script>
 </body></html>
