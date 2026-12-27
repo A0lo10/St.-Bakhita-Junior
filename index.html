@@ -111,12 +111,34 @@ const PAGES={
   'School Fees':()=>ledger('School fees'),Boarding:()=>{const v=(l,c,list)=>sum(list.filter(x=>x.learner_id===l.id&&x.category===c));return table(['Adm','Boarder','Class','Dorm','Boarding fee','Boarding paid','Shaving fee','Shaving paid','Balance',''],D.learners.filter(l=>l.boarder==='Yes').map(l=>[l.adm,l.name,l.klass,l.dorm,ksh(v(l,'Boarding',D.charges)),ksh(v(l,'Boarding',posted())),ksh(v(l,'Shaving',D.charges)),ksh(v(l,'Shaving',posted())),ksh(bal(l,'Boarding')+bal(l,'Shaving')),{h:'<button class="act" data-pay="'+l.id+'|Boarding">Pay boarding</button> <button class="act rv" data-pay="'+l.id+'|Shaving">Pay shaving</button>'}]))},
   Transport:()=>pills('route',[['','All routes']].concat(Object.entries(ZONES).slice(1)))+ledger('Transport',true),Lunch:()=>ledger('Lunch'),
   Activities:()=>pills('club',CLUBS.concat(['Activity fee','Exam']).map(c=>[c,c]))+ledger(F.club),
-  'Bank & M-Pesa Payments':()=>'<div id="bf"></div>'+table(['Received','Message','Amount','Status',''],D.bank.slice().reverse().map(b=>[b.at,{h:'<div style="white-space:normal;min-width:220px">'+esc(b.message)+'</div>'},ksh(b.amount),b.status,{h:b.status==='Pending'?'<button data-ok="'+b.id+'">Verify</button> <button data-no="'+b.id+'">Reject</button>':''}])),
+  'Bank & M-Pesa Payments':()=>{
+    const pend=D.bank.filter(b=>b.status==='Pending').reverse();
+    return '<p class="np"><button class="act" id="rf">Check for new messages</button></p>'+(pend.map(b=>{const l=D.learners.find(x=>x.id===b.learner_id),first=l?l.name.trim().split(/\s+/)[0]:'';
+      const nameOk=l&&String(b.message).toUpperCase().replace(/[^A-Z0-9#]/g,'').includes('22877#'+(l.adm+first).toUpperCase().replace(/[^A-Z0-9]/g,''));
+      return '<div class="c bk" data-bank="'+b.id+'"><h2>'+ksh(b.amount)+' <small>'+esc(b.code||'no code')+'</small></h2><small>'+esc(b.at)+' · from '+esc(b.sender||'unknown')+'</small><p>'+esc(b.message)+'</p><p>'+(l?'<span class="st '+(nameOk?'Paid':'Partial')+'">'+(nameOk?'Matched: ':'Admission matched, CHECK NAME: ')+esc(l.name+' · '+l.adm+' · '+l.klass)+'</span>':'<span class="st Due">No learner matched. Choose one below.</span>')+'</p><div class="ln"></div><p><b class="left"></b></p><button class="act sp">+ Split</button> <button class="act rv ap">Approve</button> <button class="b" data-no="'+b.id+'">Reject</button></div>'}).join('')||'<div class="c">No messages waiting for approval.</div>')+
+    '<h3>Handled</h3>'+table(['Received','Code','Amount','Adm no','Status'],D.bank.filter(b=>b.status!=='Pending').reverse().map(b=>[b.at,b.code,ksh(b.amount),b.adm||'-',b.status]));
+  },
   Receipts:()=>table(['Receipt','Date','Learner','Category','Amount','Status',''],D.payments.slice().reverse().map(p=>[p.receipt,p.date,who(p.learner_id).name,p.category,ksh(p.amount),p.status,{h:p.status==='Posted'?'<button class="act" data-print="'+p.id+'">Print</button>'+(user.role==='admin'?' <button class="act rv" data-rev="'+p.id+'">Reverse</button>':''):''}])),
   'Payment Reconciliation':()=>cards(CHANNELS.map(c=>[c,ksh(sum(posted().filter(p=>p.channel===c)))]).concat([['SMS awaiting verification',ksh(sum(D.bank.filter(b=>b.status==='Pending')))]]))+'<p>Compare these totals with your M-Pesa and bank statements.</p>'+table(['Code','Learner','Channel','Amount','Date'],posted().filter(p=>p.channel!=='Cash').map(p=>[p.ref,who(p.learner_id).name,p.channel,ksh(p.amount),p.date])),
   'Reports & Audit':reports,
   'System Settings':()=>{const names={year:'Current year',term:'Current term',fee_pre:'Fees: Pre-School',fee_g13:'Fees: Grade 1-3',fee_g45:'Fees: Grade 4-5',fee_g69:'Fees: Grade 6-9',tr_isebania:'Transport: Isebania',tr_outside:'Transport: out of town',tr_tarime:'Transport: Tarime',board_low:'Boarding: Pre-School to G3',board_high:'Boarding: Grade 4-9',shaving:'Shaving (boarders)',feeding:'Feeding programme',exam_low:'Exam: up to Grade 3',exam_high:'Exam: Grade 4-9',activity:'Activity fee (yearly)'};return '<div class="c"><div class="g">'+Object.keys(D.settings).map(k=>inp('s_'+k,names[k]||k,D.settings[k],'number')).join('')+'</div><button class="b" id="ss">Save fees</button> <button class="b gr" id="bt">Bill current term</button></div>'}
 };
+function bindBank(card){
+  const b=D.bank.find(x=>x.id===card.dataset.bank),box=card.querySelector('.ln'),main=D.learners.find(x=>x.id===b.learner_id);
+  const sib=l=>main&&main.phone&&l.id!==main.id&&l.phone===main.phone,rank=l=>main&&l.id===main.id?0:sib(l)?1:2;
+  const list=D.learners.filter(l=>l.status==='Active').sort((x,y)=>rank(x)-rank(y));
+  const left=()=>{const r=Math.round((b.amount-[...box.querySelectorAll('input')].reduce((t,i)=>t+Number(i.value),0))*100)/100;card.querySelector('.left').textContent=r===0?'✓ Fully allocated':r>0?'Still to allocate: '+ksh(r):'Too much by '+ksh(-r)};
+  const line=(id,amount)=>{const d=document.createElement('div');d.className='g';d.style.marginBottom='8px';
+    d.innerHTML='<select class="pl"><option value="">Choose learner</option>'+list.map(l=>'<option value="'+l.id+'">'+(sib(l)?'Sibling: ':'')+esc(l.adm+' - '+l.name+' ('+l.klass+')')+'</option>').join('')+'</select><select class="pc"></select><input type="number" min="1" value="'+amount+'"><button class="b" style="margin:0">Remove</button>';
+    const pl=d.querySelector('.pl'),pc=d.querySelector('.pc');pl.value=id||'';
+    const cats=()=>{const l=who(pl.value),owe=c=>l.id?bal(l,c):0;pc.innerHTML=CATS.slice().sort((x,y)=>(owe(y)>0)-(owe(x)>0)).map(c=>'<option value="'+c+'">'+c+(owe(c)>0?' (owes '+ksh(owe(c))+')':'')+'</option>').join('')};
+    pl.onchange=cats;cats();d.querySelector('input').oninput=left;
+    d.querySelector('button').onclick=()=>{if(box.children.length>1){d.remove();left()}};box.appendChild(d);left()};
+  line(b.learner_id,b.amount);
+  card.querySelector('.sp').onclick=()=>{const used=[...box.querySelectorAll('input')].reduce((t,i)=>t+Number(i.value),0);line(b.learner_id,Math.max(b.amount-used,0)||'')};
+  card.querySelector('.ap').onclick=run(async()=>{const parts=[...box.children].map(d=>({learner_id:d.querySelector('.pl').value,category:d.querySelector('.pc').value,amount:Number(d.querySelector('input').value)}));
+    if(confirm('Have you confirmed '+ksh(b.amount)+' was received? Approve?'))await act('approveBank',{bank_id:b.id,parts,info:b.code})});
+}
 function draw(){
   const names=Object.keys(PAGES).filter(n=>user.role==='admin'||['Dashboard','Learners','School Fees','Activities','Receipts'].includes(n));
   $('side').innerHTML='<img src="logo.png" alt=""><h3>St. Bakhita Junior</h3>'+names.map(n=>'<button data-p="'+n+'" class="'+(n===page?'on':'')+'">'+n+'</button>').join('')+'<button id="lo">Log out</button>';
@@ -127,7 +149,8 @@ function draw(){
   if($('fk')){$('fk').onchange=()=>{F.klass=val('fk');draw()};$('fs').onchange=()=>{F.status=val('fs');draw()};const find=()=>{F.q=$('fq').value;const s=F.q.toLowerCase();$('view').querySelectorAll('table tr').forEach((r,i)=>{if(r.querySelector('td'))r.hidden=!r.textContent.toLowerCase().includes(s)})};$('fq').oninput=find;find()}
   if($('tpl')){$('tpl').onclick=run(template);$('xl').onchange=run(()=>importFile($('xl').files[0]))}if($('lsave'))bindLearner();
   each('edit',id=>{$('view').innerHTML=learnerForm(who(id));bindLearner(who(id))});
-  each('ok',id=>{const b=D.bank.find(x=>x.id===id);openPay(b)});
+  if($('rf'))$('rf').onclick=run(async()=>{D=(await api('load')).data;draw()});
+  document.querySelectorAll('.bk').forEach(bindBank);
   each('no',async id=>{if(confirm('Reject this message?'))await act('rejectBank',{id})});
   each('rev',async id=>{const reason=prompt('Reason for reversal');if(reason)await act('reverse',{id,reason,info:reason})});
   each('print',id=>{const p=D.payments.find(x=>x.id===id),l=who(p.learner_id),due=bal(l);
